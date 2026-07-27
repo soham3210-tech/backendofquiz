@@ -9,5 +9,4 @@ urlpatterns = [
     path('verify_email/<str:token>',verifyemail.as_view()),
     path('accounts/resetpws',resetpwsview.as_view()),
     path('resetpws/<str:token>',resetpwstokenview.as_view()),
-    
 ]
