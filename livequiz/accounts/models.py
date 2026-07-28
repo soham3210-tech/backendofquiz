@@ -8,4 +8,6 @@ class User(AbstractUser):
     #by default there is this
     # USERNAME_FIELD='username'#both cannot be email
     # REQUIRED_FIELDS = ["email"] 
+    def __str__(self):
+        return self.username
 
