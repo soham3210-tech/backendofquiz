@@ -6,6 +6,9 @@ from .serializer import roomsviewserializer,playerserializer
 from .models import Room,players
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
+from ques_ans.models import Questions
+from ques_ans.serializers import questionserializer
+
 class roomsviews(ListCreateAPIView):
     queryset=Room.objects.all()
     serializer_class=roomsviewserializer
@@ -50,7 +53,7 @@ class joinroomviews(APIView):
                 roomcode,
                 {
                     'type':'update_lobby',
-                    'message': value
+                    'data': value
                 }
             )
 
@@ -66,9 +69,14 @@ class startroomviews(APIView):
 
     def websocket(self,roomcode):
         channel_layer=get_channel_layer()
+        room=Room.objects.filter(code=roomcode).first()
+        question=Questions.objects.filter(quiz__category=room.category).order_by("?")[:10]
+        serializer=questionserializer(question,many=True)
+        value=serializer.data
         async_to_sync(channel_layer.group_send)(
             roomcode,
             {
-                'type': 'game_started'
+                'type': 'game_started',
+                'data':value
             }
         )
