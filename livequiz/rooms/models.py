@@ -15,7 +15,7 @@ class Room(models.Model):
     name=models.CharField(max_length=15)
     code=models.CharField(default=room_code_generator)
     host=models.ForeignKey(User,on_delete=models.CASCADE)
-    category=models.CharField(max_length=5,default='')
+    category=models.CharField(max_length=5)
     status=models.CharField(choices=STATUS)
     created_at=models.DateTimeField(auto_now_add=True)
     started_at=models.DateTimeField(blank=True,null=True)

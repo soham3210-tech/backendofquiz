@@ -63,6 +63,7 @@ class startroomviews(APIView):
         room.status='R'
         room.save()
         roomcode=room.code
+        print(roomcode)
         self.websocket(roomcode)
         return Response('connection sucessful')
         
@@ -70,7 +71,7 @@ class startroomviews(APIView):
     def websocket(self,roomcode):
         channel_layer=get_channel_layer()
         room=Room.objects.filter(code=roomcode).first()
-        question=Questions.objects.filter(quiz__category=room.category).order_by("?")[:10]
+        question=Questions.objects.filter(quiz__category=room.category).order_by("?")[:5]
         serializer=questionserializer(question,many=True)
         value=serializer.data
         async_to_sync(channel_layer.group_send)(

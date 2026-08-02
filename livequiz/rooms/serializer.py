@@ -6,7 +6,7 @@ class roomsviewserializer(serializers.ModelSerializer):
     class Meta:
         model=Room
         fields=['name','code','category']
-        read_only_fields=["code",'category']
+        read_only_fields=["code"]
 
 class playerserializer(serializers.ModelSerializer):
     user=serializers.CharField(source="user.username",read_only=True)

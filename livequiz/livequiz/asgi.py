@@ -7,15 +7,16 @@ For more information on this file, see
 https://docs.djangoproject.com/en/6.0/howto/deployment/asgi/
 """
 import os
-
 from django.core.asgi import get_asgi_application
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'livequiz.settings')
+
+from rooms.middleware import JWTAuthMiddleware
 from channels.routing import ProtocolTypeRouter,URLRouter
 import rooms.routing
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'livequiz.settings')
 
 application=ProtocolTypeRouter(
     {
         'http':get_asgi_application(),
-        'websocket':URLRouter(rooms.routing.url_routes),
+        'websocket':JWTAuthMiddleware(URLRouter(rooms.routing.url_routes)),
     }
 )

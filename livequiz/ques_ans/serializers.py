@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Quiz,Questions,Choices,player_ans
+from .models import Questions,Choices,player_ans
 
 # class quizviewserializer(serializers.ModelSerializer):
 #     class Meta:
