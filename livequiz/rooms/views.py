@@ -23,6 +23,8 @@ class joinroomviews(APIView):
         get_code=request.query_params.get('code')
         if not Room.objects.filter(code=get_code).exists():
             return Response('the room not found !',status=400)
+        if players.objects.filter(user=request.user).exists():
+            return Response('player already exists')
         strting_room=Room.objects.filter(code=get_code,status='ST')
         running_room=Room.objects.filter(code=get_code,status='R')
         stopped_room=Room.objects.filter(code=get_code,status='S')
@@ -60,14 +62,34 @@ class joinroomviews(APIView):
 class startroomviews(APIView):
     def post(self,request):
         room=Room.objects.filter(host=request.user).first()
+        if room is None:
+            return Response(
+                {"error": "No room found"},
+                status=404
+            )
         room.status='R'
         room.save()
         roomcode=room.code
         print(roomcode)
         self.websocket(roomcode)
         return Response('connection sucessful')
-        
 
+class endroomviews(APIView):
+    def post(self,request):
+        roomins=Room.objects.filter(host=request.user).first()
+        if roomins is None:
+            return Response("No room found.", status=404)
+        roomins.delete()
+        return Response('room ended!')
+
+class leaveroomview(APIView):
+    def post(self,request):
+        playerins=players.objects.filter(user=request.user).first()
+        if playerins is None:
+            return Response('no such player found')
+        playerins.delete()
+        return Response('room leaved sucessfully')
+        
     def websocket(self,roomcode):
         channel_layer=get_channel_layer()
         room=Room.objects.filter(code=roomcode).first()

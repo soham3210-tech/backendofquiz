@@ -42,7 +42,15 @@ class Quizconsumer(AsyncWebsocketConsumer):
     async def receive(self,text_data):
         data=json.loads(text_data)
         if data['type']=='ans':
+            if await self.spectator() is True:
+                return
             await self.btn_clicked(data)
+
+    @database_sync_to_async
+    def spectator(self):
+        if players.objects.filter(user=self.user,room=self.roomins(),role='spectator').exists():
+            return True
+
         
     async def quiz_message(self,para):
         await self.send(text_data=json.dumps({'data': para['message']}))

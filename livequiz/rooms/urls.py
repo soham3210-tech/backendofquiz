@@ -1,8 +1,11 @@
 from django.urls import path
-from .views import roomsviews,joinroomviews,startroomviews
+from .views import roomsviews,joinroomviews,startroomviews,endroomviews
 
 urlpatterns = [
     path('room/create',roomsviews.as_view()),
     path('room/join',joinroomviews.as_view()),
     path('room/start',startroomviews.as_view()),
+    path('room/end',endroomviews.as_view()),
+    path('room/leave',endroomviews.as_view()),
+    
 ]
