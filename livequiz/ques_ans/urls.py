@@ -1,6 +1,6 @@
 from django.urls import path
-# from .views import quizview
+from .views import QuizListView
 
 urlpatterns = [
-    # path('quiz',quizview.as_view()),
+    path('quizzes', QuizListView.as_view()),
 ]

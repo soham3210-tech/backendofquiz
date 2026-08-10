@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'ques_ans',
     'rooms',
     'channels',
+    'django_extensions',
     
 ]
 
@@ -62,7 +63,25 @@ MIDDLEWARE = [
 ]
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174",
+]
+
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_HEADERS = [
+    "content-type",
+    "authorization",
+]
+
+CORS_ALLOW_METHODS = [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS",
 ]
 
 ROOT_URLCONF = 'livequiz.urls'
@@ -70,10 +89,7 @@ ASGI_APPLICATION = "livequiz.asgi.application"
 
 CHANNEL_LAYERS = {
     "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": ["redis://127.0.0.1:6379/2"],
-        },
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
     },
 }
 
@@ -152,8 +168,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-EMAIL_BACKEND = 'anymail.backends.brevo.EmailBackend'
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 ANYMAIL = {
-    'BREVO_API_KEY': config('BREVO_API_KEY'),
+    'BREVO_API_KEY': '',
 }
 DEFAULT_FROM_EMAIL = 'admin@aryalsamir2064.com.np'
+

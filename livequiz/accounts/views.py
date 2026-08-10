@@ -1,6 +1,8 @@
 from django.shortcuts import render
+from django.db import models
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
 from .serializers import signupserializer,loginviewserializer,resetpwstokenserializer,resetpwsviewserializer
 from .utils import mail_verification,resetpwsmail
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -8,19 +10,17 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from .tokens import verifytoken,resettoken
 from rest_framework_simplejwt.exceptions import TokenError
 from .models import User
+from rooms.models import players
 
 class signupview(APIView):
     def post(self,request):
+        print(request.data)
         serializer=signupserializer(data=request.data)
         if serializer.is_valid():
             user=serializer.save()
-            mail_verification(user)
-            # refresh=RefreshToken.for_user(user)
             return Response(
                 {
-                    'message': 'check the email for the verification',
-                    # 'access': str(refresh.access_token) ,
-                    # 'refresh': str(refresh),
+                    'message': 'Account created successfully',
                 },
                 status=201
             )
@@ -81,6 +81,34 @@ class resetpwsview(APIView):
     def post(self,request):
         serializer=resetpwsviewserializer(data=request.data)
         if serializer.is_valid():
-            resetpwsmail(serializer.validated_data['email']) 
+            resetpwsmail(serializer.validated_data['email'])
             return Response('check the mail',status=200)
         return Response(serializer.errors,status=400)
+
+class DashboardStatsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        player_instances = players.objects.filter(user=user)
+
+        total_score = sum(p.score for p in player_instances)
+        quizzes_played = player_instances.count()
+        avg_score = int(total_score / quizzes_played) if quizzes_played > 0 else 0
+
+        # Calculate rank (simplified - just count users with higher scores)
+        all_scores = players.objects.values('user').annotate(total=models.Sum('score')).order_by('-total')
+        rank = 1
+        for item in all_scores:
+            if item['user'] == user.id:
+                break
+            rank += 1
+
+        return Response({
+            'username': user.username,
+            'email': user.email,
+            'total_score': total_score,
+            'quizzes_played': quizzes_played,
+            'average_score': avg_score,
+            'rank': rank
+        })

@@ -32,20 +32,39 @@ class signupserializer(serializers.ModelSerializer):
             username=validated_data['username'],
             email=validated_data['email'],
             password=validated_data['password1'],
-            is_active=False
+            is_active=True
         )
         return user
 
 class loginviewserializer(TokenObtainPairSerializer):
+    username = serializers.CharField(required=False, write_only=True)
+    email = serializers.EmailField(required=True, write_only=True)
 
     def validate(self, attrs):
-        user=User.objects.filter(email=attrs['email']).first()
+        # Get email and password from the request
+        email = attrs.get('email')
+        password = attrs.get('password')
+
+        # Find user by email
+        user = User.objects.filter(email=email).first()
         if user is None:
-            raise serializers.ValidationError('user not found ')
-        if user.is_active==False:
-            mail_verification(user)
-            raise serializers.ValidationError('mail_sent')
-        return super().validate(attrs) 
+            raise serializers.ValidationError({'email': 'user not found'})
+
+        # Manually authenticate with email instead of username
+        from django.contrib.auth import authenticate
+        authenticated_user = authenticate(username=email, password=password)
+
+        if authenticated_user is None:
+            raise serializers.ValidationError({'email': 'Invalid credentials'})
+
+        # Create tokens manually
+        from rest_framework_simplejwt.tokens import RefreshToken
+        refresh = RefreshToken.for_user(authenticated_user)
+
+        return {
+            'refresh': str(refresh),
+            'access': str(refresh.access_token),
+        } 
 
 class resetpwstokenserializer(serializers.ModelSerializer):
     password1=serializers.CharField(write_only=True)
