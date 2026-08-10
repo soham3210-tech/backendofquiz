@@ -50,16 +50,13 @@ class loginviewserializer(TokenObtainPairSerializer):
         if user is None:
             raise serializers.ValidationError({'email': 'user not found'})
 
-        # Manually authenticate with email instead of username
-        from django.contrib.auth import authenticate
-        authenticated_user = authenticate(username=email, password=password)
-
-        if authenticated_user is None:
+        # Check password manually since we're using custom User model with email as USERNAME_FIELD
+        if not user.check_password(password):
             raise serializers.ValidationError({'email': 'Invalid credentials'})
 
         # Create tokens manually
         from rest_framework_simplejwt.tokens import RefreshToken
-        refresh = RefreshToken.for_user(authenticated_user)
+        refresh = RefreshToken.for_user(user)
 
         return {
             'refresh': str(refresh),
